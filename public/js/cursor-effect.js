@@ -1,15 +1,18 @@
-// Futuristic cursor trail – glowing particles with connecting lines
+// Futuristic cursor trail – only on desktop (width ≥ 768px)
 (function() {
+  // Check if mobile – if so, exit immediately
+  if (window.innerWidth < 768) return;
+
   const config = {
-    maxParticles: 25,        // maximum particles in trail
-    particleSize: 4,          // base size
-    particleColor: '100, 200, 255', // RGB (light blue)
-    lineColor: '100, 200, 255',      // RGB for connection lines
-    lineOpacity: 0.3,         // line opacity
-    connectionDistance: 70,    // max distance for lines to appear
-    fadeSpeed: 0.95,           // how fast particles fade per frame
-    drift: 0.5,                // how much particles drift away from trail
-    mouseMoveThrottle: 5       // ms between updates
+    maxParticles: 25,
+    particleSize: 4,
+    particleColor: '100, 200, 255',
+    lineColor: '100, 200, 255',
+    lineOpacity: 0.3,
+    connectionDistance: 70,
+    fadeSpeed: 0.95,
+    drift: 0.5,
+    mouseMoveThrottle: 5
   };
 
   let canvas, ctx;
@@ -45,7 +48,6 @@
 
     const now = Date.now();
     if (now - lastUpdate > config.mouseMoveThrottle) {
-      // Add a new particle at mouse position
       particles.push({
         x: mouseX,
         y: mouseY,
@@ -57,7 +59,6 @@
         color: config.particleColor
       });
 
-      // Limit particle count
       if (particles.length > config.maxParticles) {
         particles.shift();
       }
@@ -94,14 +95,10 @@
   function updateParticles() {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      // Move particle
       p.x += p.vx;
       p.y += p.vy;
-      // Fade out
       p.life *= config.fadeSpeed;
       p.opacity = p.life;
-
-      // Remove dead particles
       if (p.life < 0.01) {
         particles.splice(i, 1);
       }
@@ -116,7 +113,6 @@
         const dy = particles[i].y - particles[j].y;
         const dist = Math.sqrt(dx*dx + dy*dy);
         if (dist < config.connectionDistance) {
-          // Opacity based on distance and particle life
           const opacity = config.lineOpacity * 
                           (1 - dist / config.connectionDistance) * 
                           (particles[i].opacity + particles[j].opacity) / 2;
@@ -134,7 +130,6 @@
     particles.forEach(p => {
       ctx.save();
       ctx.globalAlpha = p.opacity;
-      // Glow effect using shadow
       ctx.shadowColor = `rgba(${p.color}, ${p.opacity * 0.8})`;
       ctx.shadowBlur = 10;
       ctx.fillStyle = `rgba(${p.color}, 1)`;

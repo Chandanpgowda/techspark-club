@@ -1,13 +1,16 @@
-// Particle network background – floating nodes with connecting lines
+// Particle network background – only on desktop (width ≥ 768px)
 (function() {
+  // Exit on mobile
+  if (window.innerWidth < 768) return;
+
   const config = {
-    particleCount: 60,       // number of particles
-    connectionDistance: 100,  // max distance for lines to appear
-    particleSpeed: 0.2,       // drift speed
-    lineOpacity: 0.15,        // opacity of lines
-    particleColor: '100, 200, 255', // RGB for particles (light blue)
-    lineColor: '100, 200, 255',      // RGB for lines
-    maxParticleOpacity: 0.4,  // maximum particle opacity
+    particleCount: 50,
+    connectionDistance: 100,
+    particleSpeed: 0.2,
+    lineOpacity: 0.15,
+    particleColor: '100, 200, 255',
+    lineColor: '100, 200, 255',
+    maxParticleOpacity: 0.4,
     backgroundColor: 'transparent'
   };
 
@@ -44,7 +47,6 @@
     constructor() {
       this.reset();
     }
-
     reset() {
       this.x = Math.random() * width;
       this.y = Math.random() * height;
@@ -53,18 +55,14 @@
       this.opacity = 0.2 + Math.random() * (config.maxParticleOpacity - 0.2);
       this.radius = 2 + Math.random() * 3;
     }
-
     update() {
       this.x += this.vx;
       this.y += this.vy;
-
-      // Wrap around edges
       if (this.x < 0) this.x = width;
       if (this.x > width) this.x = 0;
       if (this.y < 0) this.y = height;
       if (this.y > height) this.y = 0;
     }
-
     draw() {
       ctx.globalAlpha = this.opacity;
       ctx.fillStyle = `rgb(${config.particleColor})`;
@@ -89,11 +87,9 @@
       for (let j = i + 1; j < particles.length; j++) {
         const dx = particles[i].x - particles[j].x;
         const dy = particles[i].y - particles[j].y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < config.connectionDistance) {
-          // Line opacity decreases with distance
-          ctx.globalAlpha = config.lineOpacity * (1 - distance / config.connectionDistance);
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < config.connectionDistance) {
+          ctx.globalAlpha = config.lineOpacity * (1 - dist / config.connectionDistance);
           ctx.beginPath();
           ctx.moveTo(particles[i].x, particles[i].y);
           ctx.lineTo(particles[j].x, particles[j].y);
@@ -105,19 +101,10 @@
 
   function animate() {
     if (!ctx) return;
-
-    // Clear canvas (transparent)
     ctx.clearRect(0, 0, width, height);
-
-    // Update and draw particles
     particles.forEach(p => p.update());
-
-    // Draw connections first (behind particles)
     drawLines();
-
-    // Draw particles
     particles.forEach(p => p.draw());
-
     animationFrame = requestAnimationFrame(animate);
   }
 
